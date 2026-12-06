@@ -35,6 +35,7 @@ set(sources
   src/RecRel.cpp
   src/SpecialFuncs.cpp
   src/SplittingFns.cpp
+  src/SplittingFns_P3psExact.cpp
   src/SplittingFns_P3nsExact.cpp)
 
 set(headers

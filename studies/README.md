@@ -19,9 +19,9 @@ Note that to generate any tables or plots, one needs `pdflatex` available on the
 
 There is also a backup script (`backup.sh [--remove-files]`) which archives the output directories.
 
-## p3ns-exact
+## p3-exact
 
-Compares N3LO evolutions with the exact non-singlet P3 against the approximations of arXiv:1707.08315 (central, IMOD 1 and IMOD 2), for P3nsm and P3nsp separately.
+Compares N3LO evolutions with exact P3 splitting functions as they come out against the approximations with Imod1, Imod2, and central values.
 
 ## plot-generation
 

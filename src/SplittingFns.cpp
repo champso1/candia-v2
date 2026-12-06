@@ -1267,7 +1267,7 @@ namespace Candia2
 					- 12520.0   * (y1 * y1) * dlm2;
 
 			} else {
-				log(LOG_ERROR, "P3qg::calcRegular()", "nf ({}) out of bounds, not between 3 and 6.", _nf);
+				log(LOG_ERROR, "P3qq::calcRegular()", "nf ({}) out of bounds, not between 3 and 6.", _nf);
 			}
 
 			if (_imod == P3ApproxType::Imod1) {

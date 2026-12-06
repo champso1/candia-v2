@@ -9,7 +9,7 @@ function(candia_copy_to_build_dir base)
 endfunction()
 
 # main, pdflumiunc and subtraction-pdfs need LHAPDF; the others only need the library
-add_subdirectory(p3ns-exact)
+add_subdirectory(p3-exact)
 add_subdirectory(plot-generation)
 add_subdirectory(lhapdf-datafile)
 add_subdirectory(iteration-precision)
