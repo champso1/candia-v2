@@ -101,19 +101,19 @@ namespace ome
 				candia_as_plus_view<double>,
 				ome_as_const_view<double>>;
 
-		extern const candia_as_plus<double> candia_AggQ_plus;
-		extern const candia_as_plus<double> candia_AqqQNSEven_plus;
-		extern const candia_as_plus<double> candia_AqqQNSOdd_plus;
+		extern candia_as_plus<double> candia_AggQ_plus;
+		extern candia_as_plus<double> candia_AqqQNSEven_plus;
+		extern candia_as_plus<double> candia_AqqQNSOdd_plus;
 		
-	    extern const candia_ome_type AggQ;
-		extern const candia_ome_type AgqQ;
-		extern const candia_ome_type AQg;
-		extern const candia_ome_type AqgQ;
-		extern const candia_ome_type AQqPS;
-	    extern const candia_ome_type AQqPSs;
-		extern const candia_ome_type AqqQNSEven;
-	    extern const candia_ome_type AqqQNSOdd;
-	    extern const candia_ome_type AqqQPS;
+	    extern candia_ome_type AggQ;
+		extern candia_ome_type AgqQ;
+		extern candia_ome_type AQg;
+		extern candia_ome_type AqgQ;
+		extern candia_ome_type AQqPS;
+	    extern candia_ome_type AQqPSs;
+		extern candia_ome_type AqqQNSEven;
+	    extern candia_ome_type AqqQNSOdd;
+	    extern candia_ome_type AqqQPS;
 	}
 }
 

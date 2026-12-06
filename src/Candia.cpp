@@ -117,6 +117,9 @@ namespace Candia2
 	    
 		setInitialConditions(initial_dist);
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "Successfully filled coefficients with initial conditions.");
+
+		ome::Candia2::loadOMEs();
+		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "Loaded libome OMEs");
 	}
 
 	DGLAPSolver::~DGLAPSolver()

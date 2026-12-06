@@ -82,24 +82,24 @@
             }
 		},
 		{
-            "name": "clang-relwithdebinfo-testing",
-            "displayName": "clang-relwithdebinfo",
-            "description": "Using compilers: C = clang, CXX = clang++",
-            "generator": "Unix Makefiles",
+            "name": "icx-relwithdebinfo",
+            "displayName": "icx-relwithdebinfo",
+            "description": "Using compilers: C = icx, CXX = icx",
+            "generator": "Ninja",
             "binaryDir": "${sourceDir}/bin/${presetName}",
             "cacheVariables": {
-				"BUILD_SHARED_LIBS": "ON",
+				"BUILD_SHARED_LIBS": "OFF",
                 "CMAKE_INSTALL_PREFIX": "${sourceDir}/install/",
-                "CMAKE_C_COMPILER": "clang",
-                "CMAKE_CXX_COMPILER": "clang++",
+                "CMAKE_C_COMPILER": "icx",
+                "CMAKE_CXX_COMPILER": "icx",
                 "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-				"CANDIA_BUILD_EXAMPLES": "NO",
-				"CANDIA_BUILD_TESTS": "NO",
+				"CANDIA_BUILD_EXAMPLES": "YES",
+				"CANDIA_BUILD_TESTS": "YES",
 				"CANDIA_BUILD_STUDIES": "YES",
                 "CANDIA_BUILD_DOCS": "NO",
                 "CANDIA_WITH_LHAPDF": "YES",
-				"LHAPDF_ROOT": "$env{HOME}/.local",
-				"libome_ROOT": "$env{HOME}/.local"
+				"libome_ROOT": "C:/Users/Casey/Documents/programs/libome/install",
+				"LHAPDF_ROOT": "C:/Users/Casey/Documents/programs/LHAPDF-win/install2"
             }
 		}
     ]
