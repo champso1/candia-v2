@@ -176,6 +176,8 @@ namespace Candia2
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "r1 array: {}", to_string(_r1));
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "b  array: {}", to_string(_b));
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "c  array: {}", to_string(_c));
+
+		_qed = true;
 	}
 
 	DGLAPSolver::~DGLAPSolver()
@@ -240,14 +242,22 @@ namespace Candia2
 			createExpression<mvv_p3::P3gq>(ExprName::P3gq, _p3_approx_types[static_cast<uint>(ExprName::P3gq)]);
 			createExpression<mvv_p3::P3gg>(ExprName::P3gg, _p3_approx_types[static_cast<uint>(ExprName::P3gg)]);
 		} else {
+			log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "Loading C++ versions of P3 splitting functions");
 			// the singlet P_qq = P_ns^+ + P_ps takes approximations from both nsp and ps
 			// since the nsp can be approx or exact, we construct them separately
 			const P3ApproxType nsp_type = _p3_approx_types[static_cast<uint>(ExprName::P3nsp)];
 			std::unique_ptr<SplittingFunction> ns_plus{};
-			if (nsp_type == P3ApproxType::Exact)
+			if (nsp_type == P3ApproxType::Exact) {
+				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ns+ was set to exact. Using that in P3qq.");
 				ns_plus = std::make_unique<p3_exact::P3nsp>();
-			else
+			} else {
+				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ns- was set to approx. Using that in P3qq.");
 				ns_plus = std::make_unique<P3nsp>(nsp_type);
+			}
+			if (_p3_approx_types[static_cast<uint>(ExprName::P3qq)] == P3ApproxType::Exact)
+				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ps was set to exact. Using that in P3qq.");
+			else
+				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ps was set to approx. Using that in P3qq.");
 			createExpression<P3qqFromParts>(
 				ExprName::P3qq,
 				std::move(ns_plus),
@@ -289,11 +299,12 @@ namespace Candia2
 		createExpression<OpMatElemN3LO>(ExprName::A3psqq, ome::Candia2::AqqQPS);
 		createExpression<OpMatElemN3LO>(ExprName::A3sqg, ome::Candia2::AqgQ);
 		createExpression<OpMatElemN3LO>(ExprName::A3PSshq, ome::Candia2::AQqPSs);
+		log(LOG_DEBUG, "DGLAPSolver::loadAllExpressions()", "Successfully loaded all P3 OMEs from libome:");
 
 		log(LOG_DEBUG, "DGLAPSolver::loadAllExpressions()", "Using the following P3 approximation types:");
 		for (uint i=static_cast<uint>(ExprName::P3nsm); i<=static_cast<uint>(ExprName::P3gg); ++i) {
-			ExprName exprname = static_cast<ExprName>(i);
-			P3ApproxType approxtype = _p3_approx_types[i];
+			auto exprname = static_cast<ExprName>(i);
+			auto approxtype = _p3_approx_types[i];
 
 			std::string exprname_str{}, approxtype_str{};
 			switch (exprname) {
@@ -315,26 +326,23 @@ namespace Candia2
 			log(LOG_DEBUG, "DGLAPSolver::loadAllExpressions()", "  - {} => {}", exprname_str, approxtype_str);
 		}
 
+		log(LOG_DEBUG, "DGLAPSolver::loadAllExpressions()", "trying to load QED expressions");
+		createExpression<P0ff>(ExprName::P0ff);
+		createExpression<P0uu>(ExprName::P0uu);
+		createExpression<P0dd>(ExprName::P0dd);
+		createExpression<P0ll>(ExprName::P0ll);
 
-		if (getOptions().try_qed) {
-			log(LOG_DEBUG, "DGLAPSolver::loadAllExpressions()", "trying to load QED expressions");
-			createExpression<P0ff>(ExprName::P0ff);
-			createExpression<P0uu>(ExprName::P0uu);
-			createExpression<P0dd>(ExprName::P0dd);
-			createExpression<P0ll>(ExprName::P0ll);
+		createExpression<P0fy>(ExprName::P0fy);
+		createExpression<P0uy>(ExprName::P0uy);
+		createExpression<P0dy>(ExprName::P0dy);
+		createExpression<P0ly>(ExprName::P0ly);
 
-			createExpression<P0fy>(ExprName::P0fy);
-			createExpression<P0uy>(ExprName::P0uy);
-			createExpression<P0dy>(ExprName::P0dy);
-			createExpression<P0ly>(ExprName::P0ly);
-
-			createExpression<P0yf>(ExprName::P0yf);
-			createExpression<P0yu>(ExprName::P0yu);
-			createExpression<P0yd>(ExprName::P0yd);
-			createExpression<P0yl>(ExprName::P0yl);
+		createExpression<P0yf>(ExprName::P0yf);
+		createExpression<P0yu>(ExprName::P0yu);
+		createExpression<P0yd>(ExprName::P0yd);
+		createExpression<P0yl>(ExprName::P0yl);
 			
-			createExpression<P0yy>(ExprName::P0yy);
-		}
+		createExpression<P0yy>(ExprName::P0yy);
     }
 
 	void DGLAPSolver::buildKernels()
@@ -352,7 +360,7 @@ namespace Candia2
 				_kernels[i] = ConvolutionKernel{};
 		}
 
-		if (options.try_qed) {
+		if (_qed) {
 			auto starts = static_cast<uint>(ExprName::P0ff);
 			for (uint i=starts; i<static_cast<uint>(ExprName::Count); ++i)
 				buildKernel(static_cast<ExprName>(i));
@@ -582,8 +590,9 @@ namespace Candia2
 	
 	std::vector<ArrayGrid> const& DGLAPSolver::evolveQED()
 	{
-		if (getOptions().try_qed && !_alpha_qed.has_value())
-			log(LOG_ERROR, "DGLAPSolver::evolveQED()", "wanting to do QED without having initialized alpha_qed");
+		if (_qed && !_alpha_qed.has_value())
+			log(LOG_ERROR, "DGLAPSolver::evolveQED()", "wanting to do QED without having initialized alpha_qed somehow");
+		
 		auto& alphaqed = _alpha_qed.value();
 
 		auto num_dists = static_cast<uint>(QEDPartonIndices::COUNT);

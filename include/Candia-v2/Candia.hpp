@@ -32,7 +32,6 @@ namespace Candia2
 		bool use_n3lo_heavyquark_asymmetry{true}; //!< use new OME from arXiv:2512.13508		 
 		bool use_fortran_nnlo_splitfuncs{false}; //!< whether to use the fortran versions for the nnlo splitting functions or the C++-translated ones
 		bool use_fortran_n3lo_splitfuncs{false}; //!< whether to use the fortran versions for the n3lo splitting functions or the C++-translated ones
-		bool try_qed{false};
 	};
 
 	/**
@@ -47,6 +46,7 @@ namespace Candia2
 		Grid _grid; //!< main @a Grid object
 		double _Qf{}; //!< final energy value to evolve to
 		AlphaS _alpha_s; //!< main @a AlphaS object
+		bool _qed{false}; //!< convenience flag for testing if QED is being used
 		std::optional<AlphaQED> _alpha_qed; //!< main @a AlphaQED object
 		double _mur2_muf2{}; //!< \f$mu_r^2/mu_f^2\f$
 		double _log_mur2_muf2{}; //!< \f$\log(\frac{\mu_r^2}{\mu_f^2})\f$

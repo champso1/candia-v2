@@ -82,7 +82,6 @@ int main() {
 	AlphaQED alphaem(order, dist.Q0(), Qf, dist.alphaqed0(), mur2_muf2);
 
 	DGLAPSolver solver(order, grid, alphas, alphaem, Qf, iterations, trunc_idx, dist, mur2_muf2);
-	solver.getOptions().try_qed = true;
 	
 	auto t0 = chrono::high_resolution_clock::now();
 	auto F = solver.evolveQED();
