@@ -21,8 +21,8 @@ namespace Candia2
 	{
 		for (uint k=0; k<grid_points.size(); k++) {
 			double x = grid_points[k];
-			accessor(2, k) = xu(x);  // u
-			accessor(1, k) = xd(x);  // d
+			accessor(1, k) = xu(x);  // u
+			accessor(2, k) = xd(x);  // d
 			accessor(3, k) = xs(x);  // s
 			accessor(4, k) = xc(x);  // c
 			accessor(7, k) = xub(x); // ub
