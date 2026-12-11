@@ -38,6 +38,7 @@ set(sources
   src/SpecialFuncs.cpp
   src/SplittingFns.cpp
   src/SplittingFnsQED.cpp
+  src/SplittingFns_P3psExact.cpp
   src/SplittingFns_P3nsExact.cpp)
 
 set(headers
@@ -83,6 +84,16 @@ option(CANDIA_ENABLE_WARNINGS "Enable compilation with max warnings e.g. -Wall -
 if (CANDIA_ENABLE_WARNINGS)
   target_compile_options(candia PRIVATE -Wall -Wextra -Wpedantic)
 endif()
+
+# need special flags for intel's fortran compiler
+# due to how it handles threaded-related stuff
+if(CMAKE_Fortran_COMPILER_ID MATCHES "Intel")
+  target_compile_options(candia PRIVATE
+    $<$<COMPILE_LANGUAGE:Fortran>:$<IF:$<BOOL:${WIN32}>,/recursive,-recursive>>)
+elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "GNU")
+  target_compile_options(candia PRIVATE $<$<COMPILE_LANGUAGE:Fortran>:-frecursive>)
+endif()
+
 target_sources(candia PRIVATE ${sources})
 target_sources(candia PRIVATE
   ${hplog_src}

@@ -168,4 +168,23 @@ namespace Candia2
 		inline double calcPlus()            const override { return _plus_func(_lm, _nf); }
 		inline double calcDelta()           const override { return _delta_func(_lm, _nf); }
 	};
+
 };
+
+
+namespace ome
+{
+	namespace Candia2
+	{
+		/**
+		 *  @brief loads libome OMEs
+		 *
+		 *  (definition in LibomeInterface.cpp)
+		 *  defining the OMEs as static the way I did before had issues when libome was linked statically
+		 *  basically, the objects here were created before libome's, so these objects were just blank
+		 *  and providing garbage for the matching
+		 *  this function loads them during runtime initialization of stuff, after libome is correctly loaded
+		 */
+		extern void loadOMEs();
+	};
+}

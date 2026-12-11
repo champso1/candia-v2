@@ -30,16 +30,16 @@ candia_benchmark_test(nlo.mu05         1 0.5 0 ${CANDIA_PEGASUS_DATA}/out-nlo-mu
 # (*-exact tables). The two differ by only 4e-5 to 1.5e-4 at Q = 100 GeV, so these run converged (20 iterations,
 # trunc_idx 15; with the defaults the truncation error is as large) and the tolerances sit between the agreement
 # with the right table (<= 4.7e-5, 2.3e-5 and 6.5e-6) and with the other variant's (>= 1.0e-4, 1.4e-4 and 4.3e-5)
-function(candia_benchmark_n3lo_test name truncated p3ns ffns_nf mur2_muf2 table tolerance)
+function(candia_benchmark_n3lo_test name truncated p3 ffns_nf mur2_muf2 table tolerance)
   add_test(NAME benchmark.${name}
-    COMMAND regression_benchmark 3 20 15 ${mur2_muf2} ${truncated} ${table} ${tolerance} ${ffns_nf} ${p3ns})
+    COMMAND regression_benchmark 3 20 15 ${mur2_muf2} ${truncated} ${table} ${tolerance} ${ffns_nf} ${p3})
 endfunction()
 
-foreach(p3ns IN ITEMS approx exact)
-  candia_benchmark_n3lo_test(n3lo.${p3ns}-p3ns.exact      0 ${p3ns} 0 1.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3ns}.dat 7e-5)
-  candia_benchmark_n3lo_test(n3lo.${p3ns}-p3ns.truncated  1 ${p3ns} 0 1.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3ns}.dat 7e-5)
-  candia_benchmark_n3lo_test(n3lo.${p3ns}-p3ns.ffn4.mu05  0 ${p3ns} 4 0.5 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3ns}-ffn4-mu05.dat 5e-5)
-  candia_benchmark_n3lo_test(n3lo.${p3ns}-p3ns.ffn4.mu20  0 ${p3ns} 4 2.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3ns}-ffn4-mu20.dat 2e-5)
+foreach(p3 IN ITEMS approx exact)
+  candia_benchmark_n3lo_test(n3lo.${p3}-p3.exact      0 ${p3} 0 1.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3}.dat 7e-5)
+  candia_benchmark_n3lo_test(n3lo.${p3}-p3.truncated  1 ${p3} 0 1.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3}.dat 7e-5)
+  candia_benchmark_n3lo_test(n3lo.${p3}-p3.ffn4.mu05  0 ${p3} 4 0.5 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3}-ffn4-mu05.dat 5e-5)
+  candia_benchmark_n3lo_test(n3lo.${p3}-p3.ffn4.mu20  0 ${p3} 4 2.0 ${CANDIA_HOPPET_DATA}/out-n3lo-${p3}-ffn4-mu20.dat 2e-5)
 endforeach()
 
 # fixed flavour number scheme (n_f = 4) with mu_R != mu_F, against hoppet;

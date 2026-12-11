@@ -224,6 +224,7 @@ namespace Candia2
 				p3approxs[static_cast<uint>(ExprName::P3nsm)] = P3ApproxType::Exact;
 				p3approxs[static_cast<uint>(ExprName::P3nsp)] = P3ApproxType::Exact;
 				p3approxs[static_cast<uint>(ExprName::P3nsv)] = P3ApproxType::Exact;
+				// p3approxs[static_cast<uint>(ExprName::P3qq)]  = P3ApproxType::Exact;
 				return p3approxs;
 			})()
 		};

@@ -32,7 +32,7 @@ int main(int argc, char* argv[])
 	const std::string table_path = argv[6];
 	const double tolerance = std::stod(argv[7]);
 	const uint ffns_nf = (argc >= 9) ? std::stoi(argv[8]) : 0;
-	const bool exact_p3ns = (argc == 10) && std::string(argv[9]) == "exact";
+	const bool exact_p3 = (argc == 10) && std::string(argv[9]) == "exact";
 
 	getLogOptions().verbosity = LOG_WARNING;
 
@@ -48,11 +48,12 @@ int main(int argc, char* argv[])
 	DGLAPSolver solver(order, grid, alphas, Qf, iterations, trunc_idx, dist, mur2_muf2);
 	// the non-singlet P3: the central approximation (as in the hoppet *-approx tables) or the exact one of
 	// arXiv:2604.09534 (the *-exact tables); the singlet P3 is the central approximation in both
-	const P3ApproxType p3ns = exact_p3ns ? P3ApproxType::Exact : P3ApproxType::ImodAvg;
+	const P3ApproxType exact = exact_p3 ? P3ApproxType::Exact : P3ApproxType::ImodAvg;
 	solver.setP3ApproximationTypes({
-		{ExprName::P3nsm, p3ns},
-		{ExprName::P3nsp, p3ns},
-		{ExprName::P3nsv, p3ns}});
+		{ExprName::P3nsm, exact},
+		{ExprName::P3nsp, exact},
+		{ExprName::P3nsv, exact},
+		{ExprName::P3qq, exact}});
 	auto const& F = truncated ? solver.evolveTrunc() : solver.evolve();
 
 	// table columns: x, g, u, d, s, c, b, t, ub, db, sb, cb, bb, tb
@@ -105,7 +106,7 @@ int main(int argc, char* argv[])
 
 	std::printf("order=%u iterations=%u mur2_muf2=%g %s %s%s: compared %u values, max rel. diff %.3e (tolerance %.1e)\n",
 		order, iterations, mur2_muf2, truncated ? "truncated" : "exact", ffns_nf > 0 ? "FFNS" : "VFNS",
-		order == 3 ? (exact_p3ns ? " exact P3ns" : " approx. P3ns") : "", compared, worst, tolerance);
+		order == 3 ? (exact_p3 ? " exact P3ns" : " approx. P3ns") : "", compared, worst, tolerance);
 	if (compared == 0) {
 		std::fprintf(stderr, "no values were compared\n");
 		return 1;

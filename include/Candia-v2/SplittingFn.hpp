@@ -905,6 +905,14 @@ namespace Candia2
 			double calcPlus() const override;
 			double calcDelta() const override;
 		};
+
+		class P3ps final: public SplittingFunction
+		{
+		public:
+			using SplittingFunction::SplittingFunction;
+		
+			double calcRegular(double x) const override;
+		};
 	}
 	
 } // namespace Candia2

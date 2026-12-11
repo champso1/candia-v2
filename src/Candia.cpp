@@ -177,6 +177,9 @@ namespace Candia2
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "b  array: {}", to_string(_b));
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "c  array: {}", to_string(_c));
 
+		ome::Candia2::loadOMEs();
+		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "Loaded libome OMEs");
+
 		_qed = true;
 	}
 
