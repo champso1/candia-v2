@@ -51,7 +51,7 @@ namespace Candia2
 		accessor_type const& ns_accessor,
 		std::vector<double> const& grid_points) const
 	{
-		for (uint k=0; k<grid_points.size()-1; k++) {
+		for (uint k=0; k<grid_points.size(); k++) {
 			double x = grid_points[k];
 
 			// this is a clusterfuck

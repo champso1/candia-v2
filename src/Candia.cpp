@@ -598,6 +598,7 @@ namespace Candia2
 		auto num_dists = static_cast<uint>(QEDPartonIndices::COUNT);
 		_A_QED.resize({num_dists, 2, _iterations, _grid.size()});
 		_S_QED.resize({num_dists, 2, _iterations, _grid.size()});
+		_S_QED2.resize({num_dists, _iterations, _grid.size()});
 		_A_QED.zero();
 		_S_QED.zero();
 

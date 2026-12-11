@@ -103,6 +103,7 @@ namespace Candia2
 
 		ArrayGridN<4> _A_QED{}; //!< LO QCD/LO QED non-singlet coeffs
 		ArrayGridN<4> _S_QED{}; //!< LO QCD/LO QED singlet coeffs
+		ArrayGridN<3> _S_QED2{}; //!< LO QCD/LO QED singlet coeffs (2nd version)
 
 		// real solution to N3LO quadratic
 		std::array<double,8> _r1{};

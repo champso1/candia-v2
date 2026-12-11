@@ -73,7 +73,7 @@ namespace Candia2
 
 		log(LOG_DEBUG, "DGLAPSolver::evolveQED()", "Copying to evolution distributions.");
 		for (uint j : s_dists)
-			std::ranges::copy(_S_QED(j,0,0), arr_singlet.get()[j].begin());
+			std::ranges::copy(_S_QED2(j,0), arr_singlet.get()[j].begin());
 		for (uint j : ns_dists | std::views::join)
 			std::ranges::copy(_A_QED(j,0,0), arr_ns.get()[j].begin());
 
@@ -97,90 +97,105 @@ namespace Candia2
 
 		// singlet
 		{
-		    for (uint s=1; s<_iterations; s++) {
-				for (uint n=1; n<=s; n++) {
-					auto pows = std::pow(L0QCD,n)*std::pow(L0QED,s-n)/factorial(n)/factorial(s-n);
-					for (uint k=0; k<_grid.size(); k++) {
-					    double res1 = fac_qcd*(
-							p0qq.apply(_S_QED(deltaud,0,n-1), k) +
-							0 +
-							deltaNf*p0qg.apply(_S_QED(gluon,0,n-1), k) +
-							0 +
-							0
-						);
-						double res2 = fac_qcd*(
-							0 +
-						    p0qq.apply(_S_QED(sigma,0,n-1), k) +
-						    p0qg.apply(_S_QED(gluon,0,n-1), k) +
-							0 +
-							0
-						);
-						double res3 = fac_qcd*(
-							0 +
-						    p0gq.apply(_S_QED(sigma,0,n-1), k) +
-						    p0gg.apply(_S_QED(gluon,0,n-1), k) +
-							0 +
-							0
-						);
+
+			// rhos depend only on a0 and as0
+			// so we fill them in all at once before anything else
+		    ArrayGrid rho(_iterations);
+			double rho0 = _alpha0/_alphaqed0;
+			rho[0] = rho0;
+			double b = beta0qed/beta0qcd;
+			for (uint k=0; k<_iterations-1; ++k) {
+				double sum_piece = 0.0;
+				for (uint l=0; l<=k; ++l)
+					sum_piece += binom(k,l)*rho[l]*rho[k-l];
+				rho[k+1] = b*sum_piece - rho[k];
+			}
+
+			log(LOG_DEBUG, "evolveQED()", "rho array: {}", vec_to_str2(rho));
+			
+		    for (uint n=1; n<_iterations; n++) {
+				auto pows = std::pow(L0QCD,n)/factorial(n);
+
+
+				// QCD piece
+				// simply P^{(0)}_{QCD} \otimes C_{n-1}
+				for (uint k=0; k<_grid.size(); k++) {
+					double deltaud_res = 
+						p0qq.apply(_S_QED2(deltaud,n-1), k) +
+						0 +
+						deltaNf*p0qg.apply(_S_QED2(gluon,n-1), k) +
+						0 +
+						0;
+					double sigma_res = 
+						0 +
+						p0qq.apply(_S_QED2(sigma,n-1), k) +
+						p0qg.apply(_S_QED2(gluon,n-1), k) +
+						0 +
+						0;
+					double gluon_res =
+						0 +
+						p0gq.apply(_S_QED2(sigma,n-1), k) +
+						p0gg.apply(_S_QED2(gluon,n-1), k) +
+						0 +
+						0;
 								
-						_S_QED(deltaud,1,n,k) = res1;
-						_S_QED(sigma,1,n,k) = res2;
-						_S_QED(gluon,1,n,k) = res3;
-						_S_QED(photon,1,n,k) = 0; // obviously
-						_S_QED(sigmal,1,n,k) = 0; // obviously
-
-						for (uint j : s_dists)
-							arr_singlet.get()[j][k] += _S_QED(j,1,n,k)*pows;
-					}
+					_S_QED2(deltaud,n,k) += fac_qcd*deltaud_res;
+					_S_QED2(sigma,n,k)   += fac_qcd*sigma_res;
+					_S_QED2(gluon,n,k)   += fac_qcd*gluon_res;
+					_S_QED2(photon,n,k)  += 0; // obviously
+					_S_QED2(sigmal,n,k)  += 0; // obviously
 				}
 
+
+				// QED piece
+				// this one is a sum from k -> n-1 (inclusive)
+				// of P^{(0)}_{QED} \otimes C_{n-1-k}
+				// with prefactors of 
 				{
-					uint n = 0;
-					auto pows = std::pow(L0QCD,n)*std::pow(L0QED,s-n)/factorial(n)/factorial(s-n);
-					for (uint k=0; k<_grid.size(); k++) {
-						double res1 = fac_qed*(
-							cp*p0ff.apply(_S_QED(deltaud,0,n), k) +
-							cm*p0ff.apply(_S_QED(sigma,0,n),   k) +
-							0 +
-							2*NC*_nf*(cp*deltaNf + cm)*p0fy.apply(_S_QED(photon,0,n), k) +
-							0
-						);
-						double res2 = fac_qed*(
-							cm*p0ff.apply(_S_QED(deltaud,0,n), k) +
-							cp*p0ff.apply(_S_QED(sigma,0,n),   k) +
-							0 +
-							2*NC*_nf*(cp + cm*deltaNf)*p0fy.apply(_S_QED(photon,0,n), k) +
-							0
-						);
-						double res4 = fac_qed*(
-							cm*p0yf.apply(_S_QED(deltaud,0,n), k) +
-							cp*p0yf.apply(_S_QED(sigma,0,n), k) +
-							0 +
-							-3.0/4.0*beta0qed*p0yy.apply(_S_QED(photon,0,n), k) +
-						    p0yf.apply(_S_QED(sigmal,0,n), k)
-						);
-						double res5 = fac_qed*(
-							0 +
-							0 +
-							0 +
-							2.0*_nl*p0fy.apply(_S_QED(photon,0,n), k) +
-						    p0ff.apply(_S_QED(sigmal,0,n), k)
-						);
-									
-						_S_QED(deltaud,1,n,k) = res1;
-						_S_QED(sigma,1,n,k) = res2;
-						_S_QED(gluon,1,n,k) = 0; // obviously
-						_S_QED(photon,1,n,k) = res4;
-						_S_QED(sigmal,1,n,k) = res5;
+					for (uint l=0; l<=n-1; ++l) {
+						double fac = rho[l]*binom(n-1,l);
+						for (uint k=0; k<_grid.size(); k++) {
+							double deltaud_res = fac*(
+								cp*p0ff.apply(_S_QED(deltaud,0,n-1-l), k) +
+								cm*p0ff.apply(_S_QED(sigma,0,n-1-l),   k) +
+								0 +
+								2*NC*_nf*(cp*deltaNf + cm)*p0fy.apply(_S_QED(photon,0,n-1-l), k) +
+								0
+							);
+							double sigma_res = fac*(
+								cm*p0ff.apply(_S_QED(deltaud,0,n-1-l), k) +
+								cp*p0ff.apply(_S_QED(sigma,0,n-1-l),   k) +
+								0 +
+								2*NC*_nf*(cp + cm*deltaNf)*p0fy.apply(_S_QED(photon,0,n-1-l), k) +
+								0
+							);
+							double photon_res = fac*(
+								cm*p0yf.apply(_S_QED(deltaud,0,n-1-l), k) +
+								cp*p0yf.apply(_S_QED(sigma,0,n-1-l), k) +
+								0 +
+								-3.0/4.0*beta0qed*p0yy.apply(_S_QED2(photon,n-1-l), k) +
+								p0yf.apply(_S_QED2(sigmal,n-1-l), k)
+							);
+							double sigmal_res = fac*(
+								0 +
+								0 +
+								0 +
+								2.0*_nl*p0fy.apply(_S_QED2(photon,n-1-l), k) +
+								p0ff.apply(_S_QED2(sigmal,n-1-l), k)
+							);
 
-						for (uint j : s_dists)
-							arr_singlet.get()[j][k] += _S_QED(j,1,n,k)*pows;
+							_S_QED2(deltaud,n,k) += fac_qcd*deltaud_res;
+							_S_QED2(sigma,n,k)   += fac_qcd*sigma_res;
+							_S_QED2(gluon,n,k)   += 0; // obviously
+							_S_QED2(photon,n,k)  += fac_qcd*photon_res;
+							_S_QED2(sigmal,n,k)  += fac_qcd*sigmal_res;
+						}
 					}
-				}
 
-				for (uint j : s_dists) {
-					for (uint n=0; n<=s; ++n)
-						std::ranges::copy(_S_QED(j,1,n), _S_QED(j,0,n).begin());
+					for (uint k=0; k<_grid.size(); k++) {
+						for (uint j : s_dists)
+							arr_singlet.get()[j][k] += _S_QED2(j,n,k)*pows;
+					}	
 				}
 			}
 		}
