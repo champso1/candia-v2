@@ -14,8 +14,13 @@ namespace Candia2
 			s_accessor(0, k) = xg(x);
 			s_accessor(1, k) = xqplus(x);
 
-			ns_accessor(2, k) = xu(x);  // u
-			ns_accessor(1, k) = xd(x);  // d
+			// NOTE:
+			// LHAPDF calls U 2 and D 1
+			// this was already handled in the xu() and xd() calls
+			// so we can safely assign to the normal internal
+			// U=1 and D=2
+			ns_accessor(1, k) = xu(x);  // u
+			ns_accessor(2, k) = xd(x);  // d
 			ns_accessor(3, k) = xs(x);  // s
 			ns_accessor(4, k) = xc(x);  // c
 			ns_accessor(7, k) = xub(x); // ub

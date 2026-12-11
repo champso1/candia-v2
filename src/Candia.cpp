@@ -111,6 +111,9 @@ namespace Candia2
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "r1 array: {}", to_string(_r1));
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "b  array: {}", to_string(_b));
 		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "c  array: {}", to_string(_c));
+
+		ome::Candia2::loadOMEs();
+		log(LOG_DEBUG, "DGLAPSolver::DGLAPSolver()", "Loaded libome OMEs");
 	}
 
 	DGLAPSolver::DGLAPSolver(
@@ -246,25 +249,33 @@ namespace Candia2
 			createExpression<mvv_p3::P3gg>(ExprName::P3gg, _p3_approx_types[static_cast<uint>(ExprName::P3gg)]);
 		} else {
 			log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "Loading C++ versions of P3 splitting functions");
-			// the singlet P_qq = P_ns^+ + P_ps takes approximations from both nsp and ps
+		    // the singlet P_qq = P_ns^+ + P_ps takes approximations from both nsp and ps
 			// since the nsp can be approx or exact, we construct them separately
-			const P3ApproxType nsp_type = _p3_approx_types[static_cast<uint>(ExprName::P3nsp)];
-			std::unique_ptr<SplittingFunction> ns_plus{};
-			if (nsp_type == P3ApproxType::Exact) {
-				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ns+ was set to exact. Using that in P3qq.");
-				ns_plus = std::make_unique<p3_exact::P3nsp>();
+			if (_p3_approx_types[static_cast<uint>(ExprName::P3qq)] != P3ApproxType::Exact) {
+				const P3ApproxType nsp_type = _p3_approx_types[static_cast<uint>(ExprName::P3nsp)];
+				std::unique_ptr<SplittingFunction> ns_plus{};
+				if (nsp_type == P3ApproxType::Exact)
+					ns_plus = std::make_unique<p3_exact::P3nsp>();
+				else
+					ns_plus = std::make_unique<P3nsp>(nsp_type);
+				createExpression<P3qqFromParts>(
+					ExprName::P3qq,
+					std::move(ns_plus),
+					std::make_unique<P3ps>(_p3_approx_types[static_cast<uint>(ExprName::P3qq)]));
 			} else {
-				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ns- was set to approx. Using that in P3qq.");
-				ns_plus = std::make_unique<P3nsp>(nsp_type);
+				const P3ApproxType nsp_type = _p3_approx_types[static_cast<uint>(ExprName::P3nsp)];
+				
+				std::unique_ptr<SplittingFunction> ns_plus{};
+				std::unique_ptr<SplittingFunction> ps = std::make_unique<p3_exact::P3ps>();
+				if (nsp_type == P3ApproxType::Exact)
+					ns_plus = std::make_unique<p3_exact::P3nsp>();
+				else
+					ns_plus = std::make_unique<P3nsp>(nsp_type);
+				createExpression<P3qqFromParts>(
+					ExprName::P3qq,
+					std::move(ns_plus),
+					std::move(ps));
 			}
-			if (_p3_approx_types[static_cast<uint>(ExprName::P3qq)] == P3ApproxType::Exact)
-				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ps was set to exact. Using that in P3qq.");
-			else
-				log(LOG_DEBUG, "DGLAPSolver::loadAllExpression()", "P3ps was set to approx. Using that in P3qq.");
-			createExpression<P3qqFromParts>(
-				ExprName::P3qq,
-				std::move(ns_plus),
-				std::make_unique<P3ps>(_p3_approx_types[static_cast<uint>(ExprName::P3qq)]));
 			createExpression<P3qg>(ExprName::P3qg, _p3_approx_types[static_cast<uint>(ExprName::P3qg)]);
 			createExpression<P3gq>(ExprName::P3gq, _p3_approx_types[static_cast<uint>(ExprName::P3gq)]);
 			createExpression<P3gg>(ExprName::P3gg, _p3_approx_types[static_cast<uint>(ExprName::P3gg)]);
