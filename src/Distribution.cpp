@@ -14,8 +14,8 @@ namespace Candia2
 			s_accessor(0, k) = xg(x);
 			s_accessor(1, k) = xqplus(x);
 
-			ns_accessor(2, k) = xu(x);  // u
-			ns_accessor(1, k) = xd(x);  // d
+			ns_accessor(1, k) = xu(x);  // u
+			ns_accessor(2, k) = xd(x);  // d
 			ns_accessor(3, k) = xs(x);  // s
 			ns_accessor(7, k) = xub(x); // ub
 			ns_accessor(8, k) = xdb(x); // db
