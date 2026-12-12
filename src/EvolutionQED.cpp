@@ -69,6 +69,9 @@ namespace Candia2
 		std::array ns_splitfuncs{
 			p0uu,p0dd,p0ll
 		};
+		std::array ns_do_qcd{
+			true,true,false
+		};
 		auto num_ns_splitfunc_options = ns_splitfuncs.size();
 
 		log(LOG_DEBUG, "DGLAPSolver::evolveQED()", "Copying to evolution distributions.");
@@ -139,9 +142,9 @@ namespace Candia2
 						0 +
 						0;
 								
-					_S_QED2(deltaud,n,k) += deltaud_res;
-					_S_QED2(sigma,n,k)   += sigma_res;
-					_S_QED2(gluon,n,k)   += gluon_res;
+					_S_QED2(deltaud,n,k) += fac_qcd*deltaud_res;
+					_S_QED2(sigma,n,k)   += fac_qcd*sigma_res;
+					_S_QED2(gluon,n,k)   += fac_qcd*gluon_res;
 					_S_QED2(photon,n,k)  += 0; // obviously
 					_S_QED2(sigmal,n,k)  += 0; // obviously
 				});
@@ -183,17 +186,17 @@ namespace Candia2
 								p0ff.apply(_S_QED2(sigmal,n-1-l), k)
 							);
 
-							_S_QED2(deltaud,n,k) += deltaud_res;
-							_S_QED2(sigma,n,k)   += sigma_res;
+							_S_QED2(deltaud,n,k) += fac_qcd*deltaud_res;
+							_S_QED2(sigma,n,k)   += fac_qcd*sigma_res;
 							_S_QED2(gluon,n,k)   += 0; // obviously
-							_S_QED2(photon,n,k)  += photon_res;
-							_S_QED2(sigmal,n,k)  += sigmal_res;
+							_S_QED2(photon,n,k)  += fac_qcd*photon_res;
+							_S_QED2(sigmal,n,k)  += fac_qcd*sigmal_res;
 						});
 					}
 				}
 				grid_loop([&](uint k) {
 					for (uint j : s_dists)
-						arr_singlet.get()[j][k] += fac_qcd*_S_QED2(j,n,k)*pows;
+						arr_singlet.get()[j][k] += _S_QED2(j,n,k)*pows;
 				});
 			}
 		}
@@ -203,22 +206,23 @@ namespace Candia2
 		    for (uint i=0; i<num_ns_splitfunc_options; ++i) {
 				auto const& dists = ns_dists[i];
 				auto& p0ff = ns_splitfuncs[i];
+				bool do_qcd = ns_do_qcd[i];
 
 				for (uint j : dists) {
 					for (uint s=1; s<_iterations; s++) {
-						for (uint n=1; n<=s; n++) {
-							double pows = std::pow(L0QCD,n)*std::pow(L0QED,s-n)/factorial(n)/factorial(s-n);
-							// for (uint k=0; k<_grid.size();k++) {
-							grid_loop([&](uint k) {
-								_A_QED(j,1,n,k) = fac_qcd*p0ns.apply(_A_QED(j,0,n-1), k);
-								arr_ns.get()[j][k] += _A_QED(j,1,n,k)*pows;
-							});
+						if (do_qcd) {
+							for (uint n=1; n<=s; n++) {
+								double pows = std::pow(L0QCD,n)*std::pow(L0QED,s-n)/factorial(n)/factorial(s-n);
+								grid_loop([&](uint k) {
+									_A_QED(j,1,n,k) = fac_qcd*p0ns.apply(_A_QED(j,0,n-1), k);
+									arr_ns.get()[j][k] += _A_QED(j,1,n,k)*pows;
+								});
+							}
 						}
 
 						{
 							uint n = 0;
 							double pows = std::pow(L0QCD,n)*std::pow(L0QED,s-n)/factorial(n)/factorial(s-n);
-							// for (uint k=0; k<_grid.size(); k++) {
 							grid_loop([&](uint k) {
 								_A_QED(j,1,n,k) = fac_qed*p0ff.apply(_A_QED(j,0,n), k);
 								arr_ns.get()[j][k] += _A_QED(j,1,n,k)*pows;
