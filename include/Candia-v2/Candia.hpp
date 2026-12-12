@@ -237,6 +237,16 @@ namespace Candia2
 		}
 
 
+	private:
+		template <typename TFunc>
+		void grid_loop(TFunc&& func)
+		{
+			for (uint k=0; k<_grid.size(); ++k) {
+				func(k);
+			}
+		}
+
+
 	public:
 		/**
 		 *  @brief Constructs a DGLAPSolver object

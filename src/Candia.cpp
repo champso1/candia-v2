@@ -616,7 +616,7 @@ namespace Candia2
 		_A_QED.zero();
 		_S_QED.zero();
 
-		auto s_accessor = [&](uint j, uint k) -> double& { return _S_QED(j,0,0,k); };
+		auto s_accessor = [&](uint j, uint k) -> double& { return _S_QED2(j,0,k); };
 		auto ns_accessor = [&](uint j, uint k) -> double& { return _A_QED(j,0,0,k); };
 		_initial_dist.fillCoeffs(s_accessor, ns_accessor, _grid.points());
 
